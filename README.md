@@ -1,5 +1,9 @@
 # FME · v6 administrador y colaboración
 
+Parche de seguridad: **Next.js 16.4.6**. Resultados de auditoría, validación y pasos de GitHub/Netlify en [SEGURIDAD-Y-PUBLICACION.md](SEGURIDAD-Y-PUBLICACION.md).
+
+La administración de fotografías de Home se documenta en [IMAGENES-INICIO.md](IMAGENES-INICIO.md). Requiere únicamente la nueva migración `202611200004_home_images.sql`; no repetir migraciones anteriores.
+
 Iteración sobre **FME v5 multimedia**, en el mismo proyecto. Next.js App Router, TypeScript y Tailwind; diseño público Playfair Display + Manrope, paleta y multimedia v5 conservados. La aplicación ahora utiliza **Next.js dinámico + Supabase** y está preparada para **Netlify**. Ya no se exporta a `out/`.
 
 ## Estado de esta entrega

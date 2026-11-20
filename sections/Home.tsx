@@ -8,12 +8,21 @@ import EditorialCarousel from "@/components/EditorialCarousel";
 import EditorialVideo from "@/components/EditorialVideo";
 import { participationOptions } from "@/data/participation";
 import { getInstitutional } from "@/lib/institutional";
+import {getHomeImages} from "@/lib/home-images";
+import {homeImageSources} from "@/data/home-images";
 
 export default async function Home() {
   const [members, trainings, alliances, collaborators, categories, {content}] = await Promise.all([getPublicContent("members"), getPublicContent("trainings"), getPublicContent("alliances"), getPublicContent("collaborators"), getCategories(), getInstitutional()]);
   const training = trainings.find(item => item.status === "upcoming" && item.featured) || trainings.find(item => item.status === "upcoming");
   const alliance = alliances.find(item=>item.featured) || collaborators.find(item=>item.featured&&!item.demo) || alliances[0] || collaborators.find(item=>!item.demo);
   const homeMembers = [...members].sort((a,b)=>Number(!!b.featured)-Number(!!a.featured)).slice(0,8);
+  const {images}=await getHomeImages();
+  const sources=homeImageSources(images,training,alliance);
+  const replacement=(slot:string)=>sources.find(s=>s.slot===slot)?.replacement;
+  const heroImage=replacement("hero");
+  const introImage=replacement("introduction");
+  const trainingImage=replacement("training");
+  const allianceImage=replacement("alliance");
   return (
     <>
       <section className="hero" aria-labelledby="home-title">
@@ -42,7 +51,7 @@ export default async function Home() {
             </p>
           </div>
           <div className="hero-visual">
-            <EditorialVideo media={media.videos.hero} priority />
+            {heroImage?<div className="motion-media"><PhotoPlaceholder image={heroImage.image_url} label={heroImage.alt} priority/></div>:<EditorialVideo media={media.videos.hero} priority />}
             <p className="hero-caption">
               Un lugar para encontrarnos.
               <br />
@@ -56,9 +65,9 @@ export default async function Home() {
         <div className="container editorial-split">
           <div className="introduction-photo">
             <PhotoPlaceholder
-              label="Encuentros de nuestra comunidad"
+              label={introImage?.alt||"Encuentros de nuestra comunidad"}
               variant="sand"
-              image={media.introduction}
+              image={introImage?.image_url||media.introduction}
             />
           </div>
           <div className="editorial-copy">
@@ -148,9 +157,9 @@ export default async function Home() {
           {training && (
             <article className="learning-feature">
               <div className="learning-visual">
-                {training.video ? <EditorialVideo media={{src:training.video,poster:training.image||media.training,label:training.title,informative:true}} /> : training.image ? <PhotoPlaceholder image={training.image} label={training.title}/> : <EditorialVideo media={media.videos.activity} />}
-                <EditorialCarousel label="Galería ilustrativa de actividades" compact>
-                  {(training.gallery.length ? training.gallery : media.activities).map(image => <PhotoPlaceholder key={image} image={image} label={training.title} />)}
+                {trainingImage?<PhotoPlaceholder image={trainingImage.image_url} label={trainingImage.alt}/>:training.video ? <EditorialVideo media={{src:training.video,poster:training.image||media.training,label:training.title,informative:true}} /> : training.image ? <PhotoPlaceholder image={training.image} label={training.title}/> : <EditorialVideo media={media.videos.activity} />}
+                <EditorialCarousel label="Galería de actividades" compact>
+                  {sources.filter(s=>s.slot.startsWith("activity-")).map(source=><PhotoPlaceholder key={source.slot} image={source.replacement?.image_url||source.image_url} label={source.replacement?.alt||source.alt}/>)}
                 </EditorialCarousel>
               </div>
               <div>
@@ -205,7 +214,7 @@ export default async function Home() {
           {alliance && (
             <div className="partnership-feature">
               <div className="partnership-name">
-                <PhotoPlaceholder image={alliance.image || ("gallery" in alliance ? alliance.gallery[0] : undefined) || media.alliance} label={`Colaboración con ${alliance.name}`} />
+                <PhotoPlaceholder image={allianceImage?.image_url || alliance.image || ("gallery" in alliance ? alliance.gallery[0] : undefined) || media.alliance} label={allianceImage?.alt||`Colaboración con ${alliance.name}`} />
                 <span>Una alianza de FME</span>
                 <h3>{alliance.name}</h3>
               </div>

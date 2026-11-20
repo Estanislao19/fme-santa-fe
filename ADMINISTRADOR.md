@@ -1,5 +1,9 @@
 # Administrar FME · Guía de uso
 
+## Imágenes del inicio
+
+Desde el menú **Imágenes del inicio** podés subir una fotografía o seleccionarla de la biblioteca para cada espacio de Home. Completá su descripción y pulsá **Guardar esta imagen**. Los cambios se publican al guardar, sin nuevos deploys. **Usar respaldo original** permite recuperar el material anterior. Las fotos de socias se siguen editando desde **Socias**. Guía y activación: [IMAGENES-INICIO.md](IMAGENES-INICIO.md).
+
 Esta guía se utiliza **después de activar Supabase y Netlify** siguiendo SUPABASE-NETLIFY.md. No hay una cuenta de prueba ni una contraseña predeterminada.
 
 ## Entrar y salir
