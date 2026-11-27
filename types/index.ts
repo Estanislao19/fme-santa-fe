@@ -1,4 +1,5 @@
 export interface Member {
+  showGallery?: boolean;
   slug: string;
   name: string;
   business: string;
@@ -17,6 +18,9 @@ export interface Member {
   demo: boolean;
 }
 export interface Training {
+  imageFrames?: import("@/lib/image-framing").ImageFrames;
+  startsAt?: string;
+  endsAt?: string;
   featured?: boolean;
   order?: number;
   video?: string;
@@ -39,12 +43,19 @@ export interface Training {
   demo: boolean;
 }
 export interface TeamPerson {
+  slug?: string;
+  active?: boolean;
+  order?: number;
+  featured?: boolean;
+  demo?: boolean;
+  imageFrames?: import("@/lib/image-framing").ImageFrames;
   role: string;
   name: string;
   description: string;
   image?: string;
 }
 export interface Alliance {
+  imageFrames?: import("@/lib/image-framing").ImageFrames;
   slug?: string;
   featured?: boolean;
   kind?: string;
@@ -75,6 +86,7 @@ export interface Project {
   demo: boolean;
 }
 export interface Collaborator {
+  imageFrames?: import("@/lib/image-framing").ImageFrames;
   slug?: string;
   description?: string;
   image?: string;

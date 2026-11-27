@@ -27,11 +27,12 @@ export default async function Page() {
               <PhotoGallery
                 images={alliance.gallery.length ? alliance.gallery : [alliance.image || media.alliance]}
                 label={`Registro de la alianza con ${alliance.name}`}
+                frames={alliance.imageFrames||{}}
               />
             </div>
           ))}
         </section>
-        <Collaborators />
+        <Collaborators includeAlliances={false}/>
         <section className="section form-section" id="propuesta">
           <div>
             <h2>¿Tu empresa quiere trabajar con FME?</h2>

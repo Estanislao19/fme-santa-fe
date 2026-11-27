@@ -9,7 +9,9 @@ import {
 } from "@/components/ui";
 import { whatsappLink } from "@/utils/links";
 import { pageMetadata } from "@/utils/metadata";
-import { memberPhoto, media } from "@/data/media";
+import { memberPhoto } from "@/data/media";
+import {getDisplaySettings} from "@/lib/display-settings";
+import {showMemberGallery} from "@/lib/display-rules";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
@@ -32,6 +34,7 @@ export default async function Page({
   if (!m) notFound();
   if (resolved!.canonical !== slug) permanentRedirect(`/socias/${resolved!.canonical}`);
   const phone = (m.whatsapp || m.phone) ? whatsappLink(m.whatsapp || m.phone) : null;
+  const {settings}=await getDisplaySettings();
   return (
     <>
       <PageHero
@@ -77,13 +80,13 @@ export default async function Page({
           </div>
         </div>
       </section>
-      <section className="section container">
+      {showMemberGallery(settings,m)&&<section className="section container">
         <h2>Una mirada a su trabajo</h2>
-        <PhotoGallery images={m.gallery.length ? m.gallery : media.activities.slice(1, 3)} label="Galería del emprendimiento" />
-        <Link className="text-link" href="/socias">
+        <PhotoGallery images={m.gallery} label="Galería del emprendimiento" />
+      </section>}
+      <p className="back-link container"><Link className="text-link" href="/socias">
           ← Volver al directorio
-        </Link>
-      </section>
+        </Link></p>
     </>
   );
 }

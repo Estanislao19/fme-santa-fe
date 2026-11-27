@@ -8,11 +8,12 @@ import { alliances } from "@/data/alliances";
 import { collaborators } from "@/data/collaborators";
 import { projects } from "@/data/projects";
 import { categories } from "@/data/categories";
-import type { Member, Training, Alliance, Collaborator, Project } from "@/types";
+import {team} from "@/data/team";
+import type { Member, Training, Alliance, Collaborator, Project, TeamPerson } from "@/types";
 import type { ContentKind, ContentRecord } from "@/lib/admin/collections";
 
-type ContentMap = { members: Member; trainings: Training; alliances: Alliance; collaborators: Collaborator; projects: Project };
-const local = { members, trainings, alliances, collaborators, projects };
+type ContentMap = { members: Member; trainings: Training; alliances: Alliance; collaborators: Collaborator; projects: Project;team:TeamPerson };
+const local = { members, trainings, alliances, collaborators, projects,team };
 export function publicClient() {
   const config = supabaseConfig();
   if (!config) {

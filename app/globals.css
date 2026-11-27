@@ -2249,3 +2249,9 @@ ol {
 .admin-home-picker-grid img { width:100%; height:100px; object-fit:cover; }
 .admin-home-picker-grid small { display:block; overflow-wrap:anywhere; }
 .hero-visual .motion-media > .photo-placeholder { height:100%; min-height:0; border-radius:0; }
+.framed-logo { overflow:hidden; max-width:100%; }
+.companion-photo { width:240px; max-width:100%; }
+.companion-photo .photo-placeholder { min-height:0; height:200px; }
+.supporter-group + .supporter-group { margin-top:40px; }
+.headquarters-map { width:100%; height:340px; border:0; margin-top:16px; }
+.companion-list .framed-logo img,.companion-list .companion-photo img { max-width:none; max-height:none; margin:0; }

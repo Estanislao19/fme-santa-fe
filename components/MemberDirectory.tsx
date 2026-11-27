@@ -11,6 +11,7 @@ function normalize(value: string) {
 export default function MemberDirectory({ members, categories }: { members: Member[]; categories: string[] }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Todas");
+  const selectedCategory=categories.includes(category)?category:"Todas";
   const [visibleCount, setVisibleCount] = useState(3);
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("rubro");
@@ -22,12 +23,12 @@ export default function MemberDirectory({ members, categories }: { members: Memb
       members.filter(
         (m) =>
           m.active &&
-          (category === "Todas" || category === m.category) &&
+          (selectedCategory === "Todas" || selectedCategory === m.category) &&
           normalize(
             `${m.name} ${m.business} ${m.description} ${m.category} ${m.offers.join(" ")}`,
           ).includes(normalize(search)),
       ),
-    [search, category],
+    [search, selectedCategory, members],
   );
   return (
     <>
@@ -49,7 +50,7 @@ export default function MemberDirectory({ members, categories }: { members: Memb
           {["Todas", ...categories].map((c) => (
             <button
               key={c}
-              aria-pressed={category === c}
+              aria-pressed={selectedCategory === c}
               onClick={() => { setCategory(c); setVisibleCount(3); }}
             >
               {c}

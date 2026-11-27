@@ -5,10 +5,11 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/auth";
 import { sessionClient, clearSessionCookies } from "@/lib/supabase/server";
 import { validateRecord } from "@/lib/admin/validation";
-import { collections, type ContentRecord } from "@/lib/admin/collections";
+import { collections, recordTitle, type ContentRecord } from "@/lib/admin/collections";
 import { supabaseConfig } from "@/lib/supabase/config";
 import { benefitImageReferences } from "@/lib/benefits";
 import { homeImageReferences } from "@/lib/home-images";
+import {aboutImageReferences} from "@/lib/about";
 
 export async function login(_previous: { error: string }, form: FormData) {
   const parsed = z.object({ email: z.email(), password: z.string().min(1).max(200) }).safeParse({ email: form.get("email"), password: form.get("password") });
@@ -40,7 +41,7 @@ export async function saveRecord(input: unknown, automaticSlug = false): Promise
       const key = String(i.path[0] || "");
       const label = Object.values(collections).flatMap(c=>c.fields).find(f=>f.key===key)?.label || ({slug:"Enlace",state:"Estado",sort_order:"Orden"} as Record<string,string>)[key] || "Contenido";
       return `${label}: ${i.message}`;
-    }).join(" · ") : "Revisá los campos." };
+    }).join(" · ") : e instanceof Error?e.message:"Revisá los campos." };
   } })();
   if ("error" in validated) return { ok: false, error: validated.error };
   const { id, revision, ...values } = validated;
@@ -66,9 +67,9 @@ export async function saveRecord(input: unknown, automaticSlug = false): Promise
 export async function deleteRecord(id: string, revision: number, confirmation: string) {
   const { client } = await requireAdmin({ writable: true });
   if (!z.uuid().safeParse(id).success || !Number.isInteger(revision)) return { ok: false, error: "Registro no válido." };
-  const { data: record, error: readError } = await client.from("fme_content").select("data").eq("id", id).single();
+  const { data: record, error: readError } = await client.from("fme_content").select("data,kind,slug").eq("id", id).single();
   if (readError || !record) return { ok: false, error: "El registro no está disponible." };
-  const title = String(record.data.name || record.data.title || "");
+  const title = recordTitle(record as ContentRecord);
   if (!title || confirmation !== title) return { ok: false, error: "Escribí el nombre exacto para confirmar la eliminación." };
   const { data, error } = await client.from("fme_content").delete().eq("id", id).eq("revision", revision).select("id").maybeSingle();
   if (error || !data) return { ok: false, error: "No se eliminó el registro. Puede haber cambiado en otra sesión; actualizá el listado." };
@@ -99,9 +100,10 @@ export async function deleteMedia(url: string) {
     if (data.length < 500) break;
   }
   try {
+    if((await aboutImageReferences(client)).includes(url))return {ok:false,error:"Esta imagen está en uso en Nosotras o sede, incluso si la sección está oculta. Cambiala y guardá antes de eliminarla."};
     if((await homeImageReferences(client)).includes(url))return {ok:false,error:"Esta imagen está en uso en el inicio. Cambiala y guardá antes de eliminarla."};
     if((await benefitImageReferences(client)).includes(url))return {ok:false,error:"Esta imagen está en uso en un beneficio, incluso si está inactivo o archivado. Quitala y guardá antes de eliminarla."};
-  }catch{return {ok:false,error:"No se pudo comprobar si la imagen está en uso en beneficios o en el inicio. No se eliminó."};}
+  }catch{return {ok:false,error:"No se pudo comprobar el uso de la imagen. No se eliminó."};}
   const { error } = await client.storage.from("fme-media").remove([path]);
   if (error) return { ok: false, error: "No se pudo eliminar el archivo de Storage." };
   revalidatePath("/admin/imagenes");

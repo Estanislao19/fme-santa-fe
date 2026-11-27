@@ -11,6 +11,9 @@ import Form from "@/components/Forms";
 import { pageMetadata } from "@/utils/metadata";
 import { media } from "@/data/media";
 import EditorialVideo from "@/components/EditorialVideo";
+import {getDisplaySettings} from "@/lib/display-settings";
+import {isUpcomingTraining} from "@/lib/display-rules";
+import {frameFor} from "@/lib/image-framing";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
@@ -34,6 +37,9 @@ export default async function Page({
   const t = resolved?.item;
   if (!t) notFound();
   if (resolved!.canonical !== slug) permanentRedirect(`/capacitaciones/${resolved!.canonical}`);
+  const {settings}=await getDisplaySettings();
+  const now=Date.now();
+  const canRegister=settings.show_upcoming_training&&isUpcomingTraining(t,now);
   return (
     <>
       <PageHero title={t.title} description={t.description}>
@@ -41,7 +47,7 @@ export default async function Page({
       </PageHero>
       <div className="container">
         <section className="section profile-grid">
-          <div className="training-detail-media">{t.video ? <EditorialVideo media={{src:t.video,poster:t.image || media.training,label:t.title,informative:true}}/> : <PhotoPlaceholder image={t.image || media.training} label="Encuentro y formación" variant="blue"/>}</div>
+          <div className="training-detail-media">{t.video ? <EditorialVideo media={{src:t.video,poster:t.image || media.training,label:t.title,informative:true}}/> : <PhotoPlaceholder image={t.image || media.training} label="Encuentro y formación" variant="blue" frame={frameFor(t.imageFrames,t.image||media.training)}/>}</div>
           <div>
             <h2>Sobre la propuesta</h2>
             <dl className="detail-list">
@@ -64,7 +70,7 @@ export default async function Page({
             </dl>
           </div>
         </section>
-        {t.status === "upcoming" ? (
+        {canRegister ? (
           <section className="section form-section" id="inscripcion">
             <div>
               <h2>Inscribirme</h2>
@@ -74,7 +80,7 @@ export default async function Page({
             </div>
             {t.registrationUrl ? <a className="button" href={t.registrationUrl} target="_blank" rel="noopener noreferrer">Ir a la inscripción</a> : <Form kind="training" context={t.slug} />}
           </section>
-        ) : (
+        ) : t.status==="past" ? (
           <section className="section">
             <h2>Lo que compartimos</h2>
             <p>
@@ -84,9 +90,10 @@ export default async function Page({
             <PhotoGallery
               images={t.gallery.length ? t.gallery : media.activities}
               label="Fotografías del encuentro"
+              frames={t.imageFrames||{}}
             />
           </section>
-        )}
+        ) : null}
         <p className="back-link">
           <Link href="/capacitaciones" className="text-link">
             ← Todas las capacitaciones

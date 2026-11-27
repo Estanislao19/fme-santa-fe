@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { optimizeImage } from "@/lib/admin/images";
 import { adminAccess } from "@/lib/admin/auth";
+import {sameUploadOrigin} from "@/lib/admin/request-origin";
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   const session = await adminAccess({ writable: true });
   if (session.status !== "authorized") return NextResponse.json({ error: "Necesitás iniciar sesión con una cuenta administradora." }, { status: session.status === "forbidden" ? 403 : 401 });
   // Defensa CSRF adicional a la cookie SameSite: las cargas solo provienen de este origen.
-  if (request.headers.get("origin") !== request.nextUrl.origin) return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
+  if (!sameUploadOrigin(request.headers.get("origin"),request.nextUrl.origin,request.headers.get("host"))) return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
   if (Number(request.headers.get("content-length") || 0) > 4*1024*1024) return NextResponse.json({ error: "La imagen supera el tamaño permitido." }, { status: 413 });
   try {
     const data = await request.formData(); const file = data.get("file");

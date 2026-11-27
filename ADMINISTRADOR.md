@@ -1,5 +1,13 @@
 # Administrar FME · Guía de uso
 
+## Nosotras, equipo y fotografías
+
+**Nosotras y sede** administra presentación, historia, fotografías, datos de contacto y mapa de esa página. **Equipo** permite publicar y ocultar integrantes. Las fichas de **Alianzas**, **Colaboradores**, **Capacitaciones** y **Equipo** incorporan encuadres con vista previa; sus imágenes parten de Imagen completa. Los colaboradores publicados y activos se muestran aunque tengan marca DEMO: para ocultar ejemplos, desactivar o archivar. Guía completa: [NOSOTRAS-COLABORADORES-ENCUADRES.md](NOSOTRAS-COLABORADORES-ENCUADRES.md).
+
+## Rubros y visibilidad
+
+**Rubros de socias** permite crear, renombrar, ordenar y ocultar rubros, o eliminar los que no tengan socias asociadas. En **Configuración → Visibilidad en la web** se controlan las galerías secundarias y **Mostrar próxima capacitación**. Cada socia tiene además su permiso individual junto a la galería. Las capacitaciones tienen nuevos campos de inicio y finalización para comprobar su vigencia automáticamente. Instrucciones y prueba manual: [RUBROS-Y-VISIBILIDAD.md](RUBROS-Y-VISIBILIDAD.md).
+
 ## Imágenes del inicio
 
 Desde el menú **Imágenes del inicio** podés subir una fotografía o seleccionarla de la biblioteca para cada espacio de Home. Completá su descripción y pulsá **Guardar esta imagen**. Los cambios se publican al guardar, sin nuevos deploys. **Usar respaldo original** permite recuperar el material anterior. Las fotos de socias se siguen editando desde **Socias**. Guía y activación: [IMAGENES-INICIO.md](IMAGENES-INICIO.md).

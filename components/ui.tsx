@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { isDemoMedia } from "@/data/media";
+import {imageFrameStyle,frameFor,type ImageFrame,type ImageFrames} from "@/lib/image-framing";
 export function Button({
   href,
   children,
@@ -69,11 +70,13 @@ export function PhotoPlaceholder({
   variant = "teal",
   image,
   priority = false,
+  frame,
 }: {
   label: string;
   variant?: string;
   image?: string;
   priority?: boolean;
+  frame?: ImageFrame;
 }) {
   return (
     <div className={`photo-placeholder ${variant}`}>
@@ -84,6 +87,7 @@ export function PhotoPlaceholder({
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
           priority={priority}
+          style={imageFrameStyle(frame)}
         />
       ) : (
         <>
@@ -104,9 +108,11 @@ export function DemoLabel() {
 export function PhotoGallery({
   images,
   label,
+  frames,
 }: {
   images: string[];
   label: string;
+  frames?: ImageFrames;
 }) {
   return (
     <div className="photo-gallery" role="region" aria-label={label} tabIndex={images.length > 1 ? 0 : undefined}>
@@ -116,6 +122,7 @@ export function PhotoGallery({
             key={image}
             image={image}
             label={`${label} · ${i + 1}`}
+            frame={frames?frameFor(frames,image):undefined}
           />
         ))
       ) : (

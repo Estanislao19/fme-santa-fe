@@ -1,5 +1,9 @@
 # FME · v6 administrador y colaboración
 
+Nosotras, sede, equipo, colaboradores y encuadres: [NOSOTRAS-COLABORADORES-ENCUADRES.md](NOSOTRAS-COLABORADORES-ENCUADRES.md). Aplicar la migración pendiente 005 y luego la nueva 006; no repetir las anteriores.
+
+Gestión de rubros, galerías secundarias y próxima capacitación: [RUBROS-Y-VISIBILIDAD.md](RUBROS-Y-VISIBILIDAD.md). Ampliación incremental mediante `202611260005_categories_visibility.sql`; no repetir migraciones anteriores.
+
 Parche de seguridad: **Next.js 16.4.6**. Resultados de auditoría, validación y pasos de GitHub/Netlify en [SEGURIDAD-Y-PUBLICACION.md](SEGURIDAD-Y-PUBLICACION.md).
 
 La administración de fotografías de Home se documenta en [IMAGENES-INICIO.md](IMAGENES-INICIO.md). Requiere únicamente la nueva migración `202611200004_home_images.sql`; no repetir migraciones anteriores.

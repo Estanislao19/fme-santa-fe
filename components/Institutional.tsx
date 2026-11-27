@@ -3,6 +3,8 @@ import Image from "next/image";
 import { getPublicContent } from "@/lib/content";
 import { DemoLabel, PhotoPlaceholder, SectionHeading, Button } from "./ui";
 import type { Alliance } from "@/types";
+import {frameFor,imageFrameStyle} from "@/lib/image-framing";
+import {orderedSupporters} from "@/lib/supporters";
 export function AllianceStory({
   alliance,
 }: {
@@ -13,13 +15,13 @@ export function AllianceStory({
       <div className="alliance-mark">
         <span>Alianza con FME</span>
         {alliance.logo ? (
-          <Image
+          <div className="framed-logo" style={{width:260,height:120}}><Image
             src={alliance.logo}
             alt={alliance.name}
             width={260}
             height={120}
-            style={{ objectFit: "contain" }}
-          />
+            style={{width:"100%",height:"100%",...imageFrameStyle(frameFor(alliance.imageFrames,alliance.logo))}}
+          /></div>
         ) : (
           <>
             <strong>{alliance.name}</strong>
@@ -31,6 +33,7 @@ export function AllianceStory({
       </div>
       <div>
         <h3>{alliance.name}</h3>
+        {alliance.demo&&<DemoLabel/>}
         <p>{alliance.description}</p>
         <p>{alliance.action}</p>
         {alliance.url && (
@@ -50,29 +53,30 @@ export function AllianceStory({
     </div>
   );
 }
-export async function Collaborators() {
+export async function Collaborators({includeAlliances=true}:{includeAlliances?:boolean}={}) {
   const [collaborators, alliances] = await Promise.all([getPublicContent("collaborators"), getPublicContent("alliances")]);
-  const companions = [...alliances.filter(a=>!a.demo), ...collaborators.filter(c=>!c.demo)].sort((a,b)=>Number(!!b.featured)-Number(!!a.featured));
-  if (!companions.length) return null;
+  const groups=[{title:"Alianzas institucionales",records:includeAlliances?orderedSupporters(alliances):[]},{title:"Personas y entidades colaboradoras",records:orderedSupporters(collaborators)}];
+  if (!groups.some(g=>g.records.length)) return null;
   return (
     <section className="section">
       <SectionHeading
         title="Quienes nos acompañan"
         description="Empresas, instituciones y personas que acompañan el trabajo de la Fundación."
       />
-      <div className="collaborator-grid companion-list">
-        {companions.map((c) => (
-          <div key={`${"action" in c ? "alliance" : "collaborator"}-${c.slug || c.name}`}>
+      {groups.filter(g=>g.records.length).map(group=><div key={group.title} className="supporter-group"><h3>{group.title}</h3><div className="collaborator-grid companion-list">
+        {group.records.map((c) => (
+          <div key={c.slug || c.name}>
             <span>{c.kind}</span>
             {c.logo && (
-              <Image
+              <div className="framed-logo" style={{width:180,height:90}}><Image
                 src={c.logo}
                 alt={c.name}
                 width={180}
                 height={90}
-                style={{ objectFit: "contain" }}
-              />
+                style={{width:"100%",height:"100%",...imageFrameStyle(frameFor(c.imageFrames,c.logo))}}
+              /></div>
             )}
+            {c.image&&<div className="companion-photo"><PhotoPlaceholder image={c.image} label={c.name} frame={frameFor(c.imageFrames,c.image)}/></div>}
             <h3>
               {c.url ? (
                 <a href={c.url} target="_blank" rel="noopener noreferrer">
@@ -82,11 +86,11 @@ export async function Collaborators() {
                 c.name
               )}
             </h3>
-            {c.description && <p>{c.description}</p>}
+            {c.description && <p className="institutional-text">{c.description}</p>}
             {c.demo && <DemoLabel />}
           </div>
         ))}
-      </div>
+      </div></div>)}
     </section>
   );
 }

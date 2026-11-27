@@ -1,4 +1,4 @@
-export const collectionKinds = ["members", "trainings", "alliances", "collaborators", "projects"] as const;
+export const collectionKinds = ["members", "trainings", "alliances", "collaborators", "projects", "team"] as const;
 export type ContentKind = typeof collectionKinds[number];
 export type PublicationState = "draft" | "published" | "archived";
 export interface ContentRecord {
@@ -6,8 +6,9 @@ export interface ContentRecord {
   active: boolean; featured: boolean; sort_order: number; state: PublicationState;
   revision: number; created_at?: string; updated_at?: string;
 }
-export type EditorField = { key: string; label: string; type?: "text" | "textarea" | "select" | "url" | "tel" | "image" | "gallery" | "lines" | "checkbox"; options?: readonly string[]; required?: boolean; help?: string };
+export type EditorField = { key: string; label: string; type?: "text" | "textarea" | "select" | "url" | "tel" | "image" | "gallery" | "lines" | "checkbox" | "datetime"; options?: readonly string[]; required?: boolean; help?: string };
 export const collections: Record<string, { kind: ContentKind; title: string; singular: string; nameField: string; fields: EditorField[] }> = {
+  equipo:{kind:"team",title:"Equipo",singular:"Integrante",nameField:"name",fields:[{key:"name",label:"Nombre y apellido",required:true},{key:"role",label:"Función o cargo",required:true},{key:"description",label:"Descripción breve",type:"textarea"},{key:"image",label:"Fotografía",type:"image"}]},
   socias: { kind: "members", title: "Socias", singular: "Socia", nameField: "name", fields: [
     { key: "name", label: "Nombre y apellido", required: true },
     { key: "business", label: "Emprendimiento", required: true },
@@ -20,10 +21,13 @@ export const collections: Record<string, { kind: ContentKind; title: string; sin
     { key: "instagram", label: "Instagram", type: "url" },
     { key: "image", label: "Fotografía principal", type: "image" },
     { key: "gallery", label: "Galería", type: "gallery" },
+    { key: "showGallery", label: "Mostrar imágenes secundarias", type: "checkbox", help: "Solo se muestran si también está habilitado el permiso general en Configuración. Ocultarlas no elimina archivos ni asociaciones." },
   ] },
   capacitaciones: { kind: "trainings", title: "Capacitaciones", singular: "Capacitación", nameField: "title", fields: [
     { key: "title", label: "Título", required: true }, { key: "description", label: "Descripción", type: "textarea", required: true },
     { key: "status", label: "Agenda", type: "select", options: ["upcoming", "past"] },
+    { key: "startsAt", label: "Fecha y hora de inicio · Santa Fe", type: "datetime", help: "Permite determinar automáticamente si la capacitación está vigente. Necesaria si la fecha editorial no tiene formato DD/MM/AAAA o AAAA-MM-DD." },
+    { key: "endsAt", label: "Fecha y hora de finalización · Santa Fe", type: "datetime", help: "Opcional. Si no se completa, deja de anunciarse al llegar la hora de inicio. No modifica la fecha editorial ni el historial." },
     ...[ ["date", "Fecha"], ["time", "Horario"], ["location", "Lugar"], ["modality", "Modalidad"], ["duration", "Duración"], ["teacher", "Profesional / capacitador"], ["capacity", "Cupos"], ["price", "Precio general"], ["memberPrice", "Precio para socias"] ].map(([key, label]) => ({ key, label })),
     { key: "image", label: "Imagen principal", type: "image" }, { key: "gallery", label: "Galería", type: "gallery" },
     { key: "video", label: "Video opcional", type: "url", help: "Enlace HTTPS a un video MP4 autorizado (no un enlace de YouTube)." },
@@ -51,5 +55,6 @@ export function slugify(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100).replace(/-$/, "");
 }
 export function recordTitle(record: ContentRecord) {
+  if(record.kind==="team"&&record.data.name==="[DATO A CONFIRMAR]")return `Sin nombre · ${record.data.role||"Equipo"}`;
   return String(record.data.name || record.data.title || record.slug);
 }

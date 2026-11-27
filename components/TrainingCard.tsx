@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Training } from "@/types";
 import { DemoLabel, PhotoPlaceholder } from "./ui";
 import { media } from "@/data/media";
+import {frameFor} from "@/lib/image-framing";
 export default function TrainingCard({ training }: { training: Training }) {
   return (
     <article
@@ -16,6 +17,7 @@ export default function TrainingCard({ training }: { training: Training }) {
           }
           image={training.image || media.training}
           variant="blue"
+          frame={frameFor(training.imageFrames,training.image||media.training)}
         />
       </Link>
       <div className="training-info">
