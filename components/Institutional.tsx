@@ -4,7 +4,8 @@ import { getPublicContent } from "@/lib/content";
 import { DemoLabel, PhotoPlaceholder, SectionHeading, Button } from "./ui";
 import type { Alliance } from "@/types";
 import {frameFor,imageFrameStyle} from "@/lib/image-framing";
-import {orderedSupporters} from "@/lib/supporters";
+import {orderedSupporters,supporterPhoto} from "@/lib/supporters";
+import {normalizeInstagram} from "@/lib/instagram";
 export function AllianceStory({
   alliance,
 }: {
@@ -64,19 +65,24 @@ export async function Collaborators({includeAlliances=true}:{includeAlliances?:b
         description="Empresas, instituciones y personas que acompañan el trabajo de la Fundación."
       />
       {groups.filter(g=>g.records.length).map(group=><div key={group.title} className="supporter-group"><h3>{group.title}</h3><div className="collaborator-grid companion-list">
-        {group.records.map((c) => (
-          <div key={c.slug || c.name}>
+        {group.records.map((c) => {
+          const instagram=normalizeInstagram(c.instagram||"");
+          const photo=supporterPhoto(c);
+          const logo=photo?(c.logo!==photo?c.logo:undefined):(c.logo||c.image);
+          return (
+          <div key={c.slug || c.name} className={`companion-record${photo?" has-photo":""}`}>
+            {photo&&<div className="companion-photo"><PhotoPlaceholder image={photo} label={c.name} frame={frameFor(c.imageFrames,photo)}/></div>}
+            <div className="companion-copy">
             <span>{c.kind}</span>
-            {c.logo && (
+            {logo && (
               <div className="framed-logo" style={{width:180,height:90}}><Image
-                src={c.logo}
+                src={logo}
                 alt={c.name}
                 width={180}
                 height={90}
-                style={{width:"100%",height:"100%",...imageFrameStyle(frameFor(c.imageFrames,c.logo))}}
+                style={{width:"100%",height:"100%",...imageFrameStyle(frameFor(c.imageFrames,logo))}}
               /></div>
             )}
-            {c.image&&<div className="companion-photo"><PhotoPlaceholder image={c.image} label={c.name} frame={frameFor(c.imageFrames,c.image)}/></div>}
             <h3>
               {c.url ? (
                 <a href={c.url} target="_blank" rel="noopener noreferrer">
@@ -87,9 +93,11 @@ export async function Collaborators({includeAlliances=true}:{includeAlliances?:b
               )}
             </h3>
             {c.description && <p className="institutional-text">{c.description}</p>}
+            {instagram&&<a className="text-link" href={instagram} target="_blank" rel="noopener noreferrer" aria-label={`Instagram de ${c.name}`}>Instagram</a>}
             {c.demo && <DemoLabel />}
+            </div>
           </div>
-        ))}
+        );})}
       </div></div>)}
     </section>
   );

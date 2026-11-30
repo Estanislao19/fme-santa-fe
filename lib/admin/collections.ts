@@ -40,9 +40,10 @@ export const collections: Record<string, { kind: ContentKind; title: string; sin
     { key: "url", label: "Web", type: "url" }, { key: "instagram", label: "Instagram", type: "url" }, { key: "link", label: "Otro enlace", type: "url" },
   ] },
   colaboradores: { kind: "collaborators", title: "Colaboradores", singular: "Colaborador", nameField: "name", fields: [
+    { key: "mediaPresentation", label: "Presentación de la imagen", type: "select", options: ["Automática", "Retrato", "Logo"], help: "Elegí Retrato para personas o Logo para marcas. También funciona si la foto se cargó antes en el campo Logo. Conserva los ajustes de encuadre." },
     { key: "name", label: "Nombre", required: true }, { key: "kind", label: "Tipo", required: true },
     { key: "description", label: "Cómo acompaña", type: "textarea" }, { key: "logo", label: "Logo", type: "image" },
-    { key: "image", label: "Fotografía", type: "image" }, { key: "url", label: "Web", type: "url" }, { key: "instagram", label: "Instagram", type: "url" },
+    { key: "image", label: "Fotografía", type: "image" }, { key: "url", label: "Web", type: "url" }, { key: "instagram", label: "Instagram", type: "url", help: "Opcional: URL HTTPS del perfil oficial de Instagram. Dejá el campo vacío para quitar el enlace." },
   ] },
   proyectos: { kind: "projects", title: "Proyectos / Eventos", singular: "Proyecto / Evento", nameField: "title", fields: [
     { key: "title", label: "Título", required: true }, { key: "description", label: "Descripción", type: "textarea", required: true },

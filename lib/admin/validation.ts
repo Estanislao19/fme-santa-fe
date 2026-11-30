@@ -3,6 +3,7 @@ import { collectionKinds, collections, type ContentKind } from "./collections";
 import {validInstant} from "@/lib/display-rules";
 import {imageFramesSchema} from "@/lib/image-framing";
 import {confirmedText} from "@/lib/about-rules";
+import {normalizeInstagram} from "@/lib/instagram";
 
 export function safeLink(value: string, media = false) {
   if (!value) return true;
@@ -29,6 +30,10 @@ export function payloadSchema(kind: ContentKind) {
   // Campos numéricos legados: conservar montos existentes sin inventar recaudación.
   if (kind === "projects") { shape.target = z.number().nonnegative().optional(); shape.raised = z.number().nonnegative().optional(); }
   if(["alliances","collaborators","team","trainings"].includes(kind))shape.imageFrames=imageFramesSchema;
+  if(kind==="collaborators"){
+    shape.instagram=z.string().max(2000).transform(v=>normalizeInstagram(v)).refine(v=>v!==null,"Ingresá la URL HTTPS del perfil de Instagram, por ejemplo https://www.instagram.com/usuario/.").default("");
+    shape.mediaPresentation=z.enum(["Automática","Retrato","Logo"]).default("Automática");
+  }
   return z.object(shape).strict().superRefine((data, ctx) => {
     if (kind === "trainings" && data.video && !data.image) ctx.addIssue({code:"custom",path:["image"],message:"Agregá una imagen principal para usar como poster del video."});
     if(kind==="trainings"&&data.endsAt&&(!data.startsAt||Date.parse(String(data.endsAt))<Date.parse(String(data.startsAt))))ctx.addIssue({code:"custom",path:["endsAt"],message:"La finalización requiere un inicio y no puede ser anterior."});

@@ -86,6 +86,7 @@ export interface Project {
   demo: boolean;
 }
 export interface Collaborator {
+  mediaPresentation?: "Automática" | "Retrato" | "Logo";
   imageFrames?: import("@/lib/image-framing").ImageFrames;
   slug?: string;
   description?: string;
